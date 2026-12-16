@@ -6,8 +6,8 @@ export async function request(resource, options) {
 
 export function htmlToElement(html) {
 	let template = document.createElement('template');
-	template.innerHTML = html.trim();
-	return template.content.firstChild;
+	template.innerHTML = html;
+	return template.content.firstElementChild;
 }
 
 const pendingListeners = new Set();
@@ -20,7 +20,7 @@ function safeCall(callback) {
 function processListener(listener, references, listeners) {
 	let [element, callback] = references.map(reference => reference.deref());
 	if (element && callback) {
-		if (document.contains(element)) {
+		if (element.isConnected) {
 			pendingListeners.delete(listener);
 			safeCall(callback);
 		} else
